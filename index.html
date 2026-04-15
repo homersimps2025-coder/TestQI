@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de QI Officiel - Créé par Chrice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top right, #f1f5f9, #e2e8f0);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .progress-bar {
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+    <!-- Écran de démarrage -->
+    <div id="start-screen" class="max-w-xl w-full glass-card p-8 rounded-3xl shadow-2xl text-center fade-in">
+        <div class="mb-6 flex justify-center">
+            <div class="p-4 bg-indigo-100 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                </svg>
+            </div>
+        </div>
+        <h1 class="text-3xl font-bold text-slate-900 mb-4">Test de Potentiel Cognitif</h1>
+        <p class="text-slate-600 mb-8 leading-relaxed">
+            Ce test mesure votre logique fluide, votre vitesse de traitement et votre capacité de déduction. 
+            <br><br>
+            <span class="font-bold text-red-500">Attention :</span> Une fois que vous cliquez sur "Démarrer", le chronomètre ne s'arrête plus. Préparez-vous bien, vous n'avez droit qu'à une seule tentative.
+        </p>
+        <button id="btn-start" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-8 rounded-2xl transition-all transform hover:scale-[1.02] active:scale-95 shadow-lg shadow-indigo-200">
+            Démarrer le Test
+        </button>
+        <p class="mt-6 text-xs text-slate-400">Créé par Chrice</p>
+    </div>
+
+    <!-- Écran de Test -->
+    <div id="test-screen" class="hidden max-w-3xl w-full glass-card p-6 md:p-10 rounded-3xl shadow-2xl fade-in">
+        <div class="flex justify-between items-center mb-8">
+            <div class="flex flex-col">
+                <span id="question-counter" class="text-sm font-semibold text-indigo-600 uppercase tracking-wider">Question 1/21</span>
+                <div class="w-48 h-2 bg-slate-100 rounded-full mt-2">
+                    <div id="progress" class="progress-bar h-full bg-indigo-600 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="text-right">
+                <span class="text-xs text-slate-400 block uppercase font-bold">Temps écoulé</span>
+                <span id="timer" class="text-2xl font-mono font-bold text-slate-800 tracking-tighter">00:00</span>
+            </div>
+        </div>
+
+        <div id="question-container" class="min-h-[250px]">
+            <h2 id="question-text" class="text-xl md:text-2xl font-bold text-slate-800 mb-8">Chargement...</h2>
+            <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Les boutons de réponse seront injectés ici -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Écran de Résultat -->
+    <div id="result-screen" class="hidden max-w-2xl w-full glass-card p-8 rounded-3xl shadow-2xl text-center fade-in">
+        <h2 class="text-2xl font-bold text-slate-900 mb-2">Analyse Terminée</h2>
+        <p class="text-slate-500 mb-8">Voici votre profil cognitif</p>
+
+        <div class="bg-indigo-600 rounded-2xl p-8 mb-8 text-white shadow-xl shadow-indigo-100">
+            <span class="text-indigo-100 text-sm font-bold uppercase tracking-widest">Votre QI estimé est de</span>
+            <div id="final-iq" class="text-7xl font-black my-2">--</div>
+            <p id="iq-desc" class="text-indigo-100 font-medium">Analyse en cours...</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mb-8">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                <span class="block text-xs text-slate-400 uppercase font-bold">Bonnes Réponses</span>
+                <span id="final-score" class="text-2xl font-bold text-slate-800">--</span>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-100">
+                <span class="block text-xs text-slate-400 uppercase font-bold">Vitesse</span>
+                <span id="final-time" class="text-2xl font-bold text-slate-800">--</span>
+            </div>
+        </div>
+
+        <button id="btn-download" class="w-full mb-4 flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-900 text-white font-bold py-4 rounded-xl transition-all">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+            </svg>
+            Télécharger mes résultats (CSV)
+        </button>
+
+        <p class="text-sm text-slate-400">Ce test a été sécurisé. Vous ne pouvez pas le repasser.</p>
+        <p class="mt-6 text-xs text-slate-400">Créé par Chrice</p>
+    </div>
+
+    <!-- Déjà fait -->
+    <div id="already-done" class="hidden max-w-md w-full glass-card p-10 rounded-3xl shadow-2xl text-center fade-in">
+        <h2 class="text-2xl font-bold text-slate-900 mb-4">Test déjà effectué</h2>
+        <p class="text-slate-600 mb-6">Vous avez déjà soumis vos réponses pour ce test. L'accès est limité à une tentative par personne pour garantir la validité du score.</p>
+        <div class="p-4 bg-indigo-50 rounded-xl text-indigo-700 font-bold mb-6">
+            Votre dernier score : <span id="saved-iq">--</span>
+        </div>
+        <p class="text-xs text-slate-400 italic">Créé par Chrice</p>
+    </div>
+
+    <script>
+        // --- BASE DE DONNÉES DES QUESTIONS ---
+        const questions = [
+            { q: "Quelle est la suite logique : 2, 4, 8, 16, ?", options: ["24", "32", "64", "48"], correct: 1 },
+            { q: "Quelle est la suite de lettres : A, D, G, J, ?", options: ["K", "L", "M", "N"], correct: 2 },
+            { q: "Oiseau est à Air ce que Poisson est à :", options: ["Terre", "Eau", "Feu", "Ciel"], correct: 1 },
+            { q: "Trouvez l'intrus :", options: ["Pomme", "Poire", "Banane", "Carotte"], correct: 3 },
+            { q: "Si 5 machines font 5 objets en 5 min, combien de temps mettent 100 machines pour 100 objets ?", options: ["100 min", "1 min", "5 min", "50 min"], correct: 2 },
+            { q: "Un bâton et une balle coûtent 1,10€. Le bâton coûte 1€ de plus que la balle. Prix de la balle ?", options: ["0,10 €", "0,05 €", "0,01 €", "0,15 €"], correct: 1 },
+            { q: "Si PAIN se décode en QBJO, alors CHAT se décode en :", options: ["DIBU", "BIBS", "BIDS", "EIBV"], correct: 0 },
+            { q: "Le fils de ma mère est le père de mon fils. Qui suis-je ?", options: ["Mon frère", "Mon oncle", "Moi", "Mon cousin"], correct: 2 },
+            { q: "Combien de mois possèdent au moins 28 jours ?", options: ["1", "6", "12", "4"], correct: 2 },
+            { q: "Si vous me possédez, vous voulez me partager. Si vous me partagez, vous ne me possédez plus.", options: ["L'argent", "Un secret", "Le bonheur", "Une idée"], correct: 1 },
+            { q: "Un lac de nénuphars double chaque jour. S'il est plein en 48 jours, quand est-il à moitié ?", options: ["24 jours", "47 jours", "12 jours", "46 jours"], correct: 1 },
+            { q: "Un père a 3x l'âge du fils. Dans 12 ans, il aura 2x son âge. Quel âge a le fils ?", options: ["10 ans", "12 ans", "15 ans", "18 ans"], correct: 1 },
+            { q: "Complétez la suite : 10, 11, 23, 70, ?", options: ["211", "281", "141", "210"], correct: 1 },
+            { q: "3 peintres font 3 murs en 3h. Combien de peintres pour 27 murs en 9h ?", options: ["3", "6", "9", "27"], correct: 2 },
+            { q: "Tous les dev aiment le café. Certains fans de café sont nerveux. Conclusion : les dev sont nerveux.", options: ["Vrai", "Faux", "Indéterminé", "Impossible"], correct: 2 },
+            { q: "Matrice : L1 (1-2-3 ronds), L2 (1-2-3 carrés), L3 (1-2-?).", options: ["1 triangle", "2 triangles", "3 triangles", "1 carré"], correct: 2 },
+            { q: "25 billes à partager. L'un en a 5 de plus que l'autre. Combien en a celui qui en a le plus ?", options: ["10", "15", "20", "25"], correct: 1 },
+            { q: "Grille : (8-2-4), (6-3-2), (9-3-?).", options: ["1", "2", "3", "4"], correct: 2 },
+            { q: "Si 2+3=10, 7+2=63, 6+5=66, alors 8+4=?", options: ["12", "48", "84", "96"], correct: 3 },
+            { q: "Le père de cet homme est le fils de mon père. Je n'ai ni frère ni sœur. Qui est au portrait ?", options: ["Lui-même", "Son fils", "Son père", "Son grand-père"], correct: 1 },
+            { q: "Dernière suite : 1, 2, 6, 21, 88, ?", options: ["445", "440", "528", "352"], correct: 0 }
+        ];
+
+        // --- ETAT DE L'APP ---
+        let currentQuestion = 0;
+        let score = 0;
+        let startTime = 0;
+        let timerInterval;
+        let userResponses = [];
+
+        // Elements DOM
+        const screenStart = document.getElementById('start-screen');
+        const screenTest = document.getElementById('test-screen');
+        const screenResult = document.getElementById('result-screen');
+        const screenAlready = document.getElementById('already-done');
+        const timerDisplay = document.getElementById('timer');
+        const btnStart = document.getElementById('btn-start');
+
+        // --- LOGIQUE ---
+
+        window.onload = () => {
+            const savedIQ = localStorage.getItem('iq_test_score');
+            if(savedIQ) {
+                screenStart.classList.add('hidden');
+                screenAlready.classList.remove('hidden');
+                document.getElementById('saved-iq').innerText = savedIQ;
+            }
+        };
+
+        btnStart.onclick = () => {
+            screenStart.classList.add('hidden');
+            screenTest.classList.remove('hidden');
+            startTest();
+        };
+
+        function startTest() {
+            startTime = Date.now();
+            timerInterval = setInterval(updateTimer, 1000);
+            showQuestion();
+        }
+
+        function updateTimer() {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const mins = Math.floor(elapsed / 60).toString().padStart(2, '0');
+            const secs = (elapsed % 60).toString().padStart(2, '0');
+            timerDisplay.innerText = `${mins}:${secs}`;
+        }
+
+        function showQuestion() {
+            const qData = questions[currentQuestion];
+            document.getElementById('question-counter').innerText = `Question ${currentQuestion + 1}/${questions.length}`;
+            document.getElementById('progress').style.width = `${((currentQuestion) / questions.length) * 100}%`;
+            document.getElementById('question-text').innerText = qData.q;
+
+            const optionsBox = document.getElementById('options-container');
+            optionsBox.innerHTML = '';
+
+            qData.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "p-4 text-left border-2 border-slate-100 rounded-xl hover:border-indigo-500 hover:bg-indigo-50 transition-all font-medium text-slate-700";
+                btn.innerText = opt;
+                btn.onclick = () => handleAnswer(index);
+                optionsBox.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(choice) {
+            const qData = questions[currentQuestion];
+            const isCorrect = choice === qData.correct;
+            
+            if(isCorrect) score++;
+            
+            userResponses.push({
+                question: qData.q,
+                userChoice: qData.options[choice],
+                correctChoice: qData.options[qData.correct],
+                result: isCorrect ? "Correct" : "Erreur"
+            });
+
+            currentQuestion++;
+
+            if(currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                finishTest();
+            }
+        }
+
+        function finishTest() {
+            clearInterval(timerInterval);
+            const totalSeconds = Math.floor((Date.now() - startTime) / 1000);
+            
+            // Algorithme de calcul du QI (Simplifié mais réaliste)
+            // Moyenne 100. 1 correct = ~5 points. Bonus/Malus temps.
+            let iq = 70 + (score * 3.5);
+            
+            // Ajustement temps (Moyenne attendue : 10 min soit 600s)
+            if (totalSeconds < 300) iq += 15; // Très rapide
+            else if (totalSeconds < 600) iq += 10; // Rapide
+            else if (totalSeconds < 900) iq += 5;  // Normal
+            
+            iq = Math.round(iq);
+            if (iq > 145) iq = 145; // Cap
+
+            // Affichage
+            screenTest.classList.add('hidden');
+            screenResult.classList.remove('hidden');
+            
+            document.getElementById('final-iq').innerText = iq;
+            document.getElementById('final-score').innerText = `${score} / ${questions.length}`;
+            
+            const mins = Math.floor(totalSeconds / 60);
+            const secs = totalSeconds % 60;
+            document.getElementById('final-time').innerText = `${mins}m ${secs}s`;
+
+            // Description
+            let desc = "Intelligence dans la moyenne.";
+            if (iq > 130) desc = "Potentiel exceptionnel (Très Supérieur).";
+            else if (iq > 120) desc = "Intelligence Supérieure.";
+            else if (iq > 110) desc = "Moyenne Supérieure.";
+            document.getElementById('iq-desc').innerText = desc;
+
+            // Save state
+            localStorage.setItem('iq_test_score', iq);
+        }
+
+        document.getElementById('btn-download').onclick = () => {
+            let csv = "Question,Votre Reponse,Correction,Resultat\n";
+            userResponses.forEach(r => {
+                csv += `"${r.question}","${r.userChoice}","${r.correctChoice}",${r.result}\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('href', url);
+            a.setAttribute('download', 'mes_resultats_qi.csv');
+            a.click();
+        };
+    </script>
+</body>
+</html>
